@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TREVA | 360° Creative Marketing Agency</title>
+    <meta name="description" content="TREVA is a 360° marketing agency helping businesses overcome challenges. Transforming visions into measurable value.">
+    <meta name="keywords" content="marketing agency, SEO, performance marketing, social media marketing, web design, TREVA, Bangalore">
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- TREVA GLOBAL UI --- */
+        :root {
+            --bg-dark: #050505;     
+            --bg-light: #ffffff;    
+            --panel-bg: #121212; 
+            --card-bg: #1a1a1a;  
+            --text-white: #ffffff;
+            --text-black: #050505;
+            --text-grey: #888888;
+            --cyan: #00bcd4; 
+            --radius: 50px; /* Smooth, prominent rounding */
+            --card-radius: 20px;
+            --padding: 20px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-white); height: 100vh; overflow: hidden; }
+
+        .app-container { width: 100vw; height: 100vh; position: relative; }
+        .view { display: none; width: 100%; height: 100%; animation: fadeIn 0.4s ease-in-out; position: relative; }
+        .view.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+        /* --- FULL SCREEN MENU --- */
+        .fullscreen-menu {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(5, 5, 5, 0.98);
+            z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transform: translateY(-100%); transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .fullscreen-menu.open { transform: translateY(0); }
+        .close-btn { position: absolute; top: 40px; right: 50px; background: none; border: none; color: #fff; font-size: 3rem; cursor: pointer; transition: 0.3s; }
+        .close-btn:hover { color: var(--cyan); }
+        .menu-links { list-style: none; text-align: center; display: flex; flex-direction: column; gap: 30px; }
+        .menu-links a { color: #fff; text-decoration: none; font-size: 3rem; font-weight: 900; text-transform: uppercase; cursor: pointer; transition: 0.3s; }
+        .menu-links a:hover { color: var(--cyan); }
+
+        /* Common Elements */
+        .sketch-close-btn {
+            position: absolute; top: 30px; right: 40px; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 50px; height: 50px; border-radius: 50%;
+            font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 50; transition: 0.3s;
+        }
+        .sketch-close-btn:hover { background: var(--cyan); color: var(--text-black); border-color: var(--cyan); }
+
+        /* FIXED PILL POSITIONING */
+        .top-pill { 
+            position: fixed; 
+            top: 30px; 
+            left: 40px; 
+            background: #ffffff; 
+            padding: 12px 30px; 
+            border-radius: 50px; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 15px; 
+            z-index: 90; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+        }
+        .hamburger { display: flex; flex-direction: column; gap: 4px; cursor: pointer; padding: 5px; }
+        .hamburger span { width: 22px; height: 3px; background: var(--text-black); border-radius: 2px; transition: 0.3s; }
+        .hamburger:hover span { background: var(--cyan); }
+        .logo-text { font-weight: 900; font-size: 1.5rem; letter-spacing: 1px; color: var(--text-black); cursor: default; }
+
+        /* --- SPLIT PAGE STYLES (NEW) --- */
+        .split-container { display: flex; width: 100%; height: 100vh; overflow: hidden; }
+/* Ensure the gallery takes up the full available height without growing */
+.split-left-gallery { 
+    flex: 0 0 45%; 
+    padding: 30px; 
+    background: var(--bg-dark);
+    height: 100vh; /* Lock height to viewport */
+    display: flex;
+    align-items: center;
+}
+
+.gallery-grid-v2 { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    grid-template-rows: 1fr 1fr; 
+    gap: 15px; 
+    width: 100%;
+    height: 80%; /* Adjust this % to make it sit nicely in the middle */
+    border-radius: 40px; 
+    overflow: hidden; 
+}
+
+/* This makes sure the images 'sit' inside the boxes and don't overflow */
+.gallery-grid-v2 img, 
+.gallery-grid-v2 video { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; /* This crops the image to fill the box perfectly */
+    display: block;
+}
+
+/* Remove scrollable-view from sections to lock them */
+#project-detail-view, 
+#toyota-detail-view, 
+#amazon-detail-view, 
+#biere-detail-view, 
+#zolo-detail-view,
+#product-detail-view {
+    overflow: hidden !important; 
+}        
+        .split-right-content { 
+            flex: 1; 
+            padding: 80px 60px; 
+            background: var(--bg-dark); 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            position: relative;
+        }
+
+        .stat-grid-v2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; border-top: 1px solid #222; padding-top: 40px; }
+        .stat-card-v2 h4 { font-size: 3.5rem; color: var(--cyan); font-weight: 900; line-height: 1; }
+        .stat-card-v2 p { font-size: 1.1rem; font-weight: 800; text-transform: uppercase; margin: 5px 0; }
+        .stat-card-v2 span { color: var(--text-grey); font-size: 0.9rem; }
+
+        /* ========================================== */
+        /* 1. HOME VIEW (PERFECTED MATCH TO 2ND SS)   */
+        /* ========================================== */
+        #home-view { background-color: var(--bg-dark); overflow: hidden; }
+        .hero-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dark); }
+        .bg-media { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; z-index: 1; mix-blend-mode: luminosity; }
+        .hero-text { position: absolute; bottom: 80px; left: 50px; z-index: 20; }
+        .hero-text h1 { font-size: 6.5vw; font-weight: 900; line-height: 0.95; color: #ffffff; text-transform: uppercase; }
+        .hero-text h1 span { color: var(--cyan); }
+        
+        /* CLEAN ROUNDED PANEL - NO SPIKES */
+        .cutout-space { 
+            position: absolute; bottom: 0; right: 0; 
+            width: 440px; height: auto; min-height: 75%; 
+            background-color: var(--bg-light); 
+            border-top-left-radius: var(--radius); /* Perfect smooth curve */
+            padding: 60px 50px; z-index: 15; 
+            display: flex; flex-direction: column; justify-content: center; 
+        }
+
+        .nav-stack { display: flex; flex-direction: column; gap: 15px; width: 100%; }
+        
+        .nav-pill { 
+            display: flex; align-items: center; width: 100%; height: 60px; 
+            border: 2px solid var(--text-black); border-radius: 50px; 
+            background: transparent; color: var(--text-black); 
+            font-size: 1.1rem; font-weight: 800; text-transform: uppercase; 
+            padding-left: 35px; cursor: pointer; transition: all 0.3s ease; 
+        }
+        
+        .nav-pill:hover { background: var(--text-black); color: var(--cyan); border-color: var(--text-black); padding-left: 45px; }
+        .nav-pill.contact-btn { border-color: var(--cyan); color: var(--cyan); }
+        .nav-pill.contact-btn:hover { background: var(--cyan); color: var(--text-black); border-color: var(--cyan); }
+
+        /* ========================================== */
+        /* 2. ABOUT VIEW (NON-SCROLLING BENTO GRID)   */
+        /* ========================================== */
+        #about-view.active { display: flex; padding: var(--padding); gap: var(--padding); background: var(--bg-dark); }
+        .about-left { flex: 1; background: var(--card-bg); border-radius: var(--radius); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+        .about-video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 95%); mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 95%); z-index: 1; opacity: 0.8; }
+        .about-title { position: relative; z-index: 5; font-size: 7vw; font-weight: 900; color: #fff; padding: 0 40px 20px 40px; line-height: 0.8; text-transform: uppercase; }
+        
+/* Styling for the Logo Carousel */
+.carousel-track {
+    display: flex;
+    align-items: center; /* Keeps logos aligned vertically */
+    width: max-content;
+    animation: scroll-left 25s linear infinite; /* Slightly slower for better readability */
+}
+/* Remove the border from the title */
+.about-title {
+    position: relative;
+    z-index: 5;
+    font-size: 7vw;
+    font-weight: 900;
+    color: #fff;
+    padding: 0 40px 10px 40px; /* Reduced bottom padding */
+    line-height: 0.8;
+    text-transform: uppercase;
+    border-bottom: none; /* Ensure this is set to none */
+}
+
+/* Keep only this border for the single line effect */
+.carousel-container {
+    width: 100%;
+    background: transparent;
+    padding: 30px 0 40px 0; /* Space above and below logos */
+    z-index: 5;
+    overflow: hidden;
+    /* This is your single separator line */
+    border-top: 1px solid rgba(255, 255, 255, 0.2); 
+    margin-top: 10px; /* Controls the gap between "ABOUT" and the line */
+}
+.client-logo {
+    height: 80px; /* Adjust height to your liking */
+    width: auto;
+    margin: 0 50px; /* Space between logos */
+    /* filter: brightness(0) invert(1); Forces logos to turn WHITE (remove this if your images are already colored) */
+    opacity: 0.7;
+    transition: 0.3s ease;
+}
+
+.client-logo:hover {
+    opacity: 1;
+    /* filter: brightness(1) invert(0); Optional: return to original color on hover */
+}
+
+@keyframes scroll-left {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); } /* Matches the duplicate set perfectly */
+}
+
+        .about-right { flex: 1.2; display: flex; flex-direction: column; gap: 15px; }
+        .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: minmax(180px, auto) 140px minmax(200px, 1fr); gap: 15px; flex-grow: 1; }
+        .bento-box { background: var(--card-bg); border-radius: var(--card-radius); padding: 30px; border: 1px solid #2a2a2a; display: flex; flex-direction: column; justify-content: center; }
+        .bento-box h3 { color: var(--cyan); font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; text-transform: uppercase; }
+        .bento-box p { color: var(--text-grey); font-size: 1rem; line-height: 1.6; }
+
+        .box-about-us { grid-column: span 3; }
+        .box-stat { grid-column: span 1; align-items: center; text-align: center; }
+        .box-stat h4 { font-size: 3rem; color: #fff; font-weight: 900; }
+        .box-stat span { color: var(--cyan); font-weight: 600; font-size: 0.9rem; text-transform: uppercase; margin-top: 5px;}
+        .box-story { grid-column: span 2; justify-content: flex-start; }
+        .box-image { grid-column: span 1; background: url('https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=1000&auto=format&fit=crop') center/cover; padding: 0; position: relative;}
+        
+        .about-footer { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; color: var(--text-grey); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+        .about-footer a { color: var(--text-grey); text-decoration: none; transition: 0.3s; }
+        .about-footer a:hover { color: var(--cyan); }
+
+       /* ========================================== */
+        /* 2. SERVICES VIEW (NEW: STATIC LEFT, SCROLL RIGHT) */
+        /* ========================================== */
+        #services-view.active {
+            display: flex;
+            height: 100vh;
+            background: var(--bg-dark);
+        }
+
+        /* Fixed Left Sidebar */
+        .services-sidebar {
+            flex: 0 0 35%; /* Takes 35% of the screen */
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            background: var(--panel-bg);
+        }
+
+        .services-title {
+            font-size: 4vw;
+            font-weight: 900;
+            line-height: 0.9;
+            color: #fff;
+            margin-top: 60px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+        .services-title span { color: var(--cyan); }
+
+        .category-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: auto;
+            margin-bottom: 50px;
+        }
+
+        .category-links li {
+            color: var(--text-grey);
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .category-links li::before {
+            content: ''; width: 0; height: 2px; background: var(--cyan); transition: 0.3s;
+        }
+
+        .category-links li:hover { color: #fff; transform: translateX(10px); }
+        .category-links li:hover::before { width: 30px; }
+
+        /* Scrollable Right Area */
+        .services-content {
+            flex: 1; /* Takes remaining 65% */
+            overflow-y: auto;
+            padding: 50px 80px 100px 60px;
+            scroll-behavior: smooth;
+        }
+
+        /* Hide scrollbar for a cleaner look */
+        .services-content::-webkit-scrollbar { width: 0px; }
+
+        .service-category-block { margin-bottom: 80px; }
+        
+        .category-header {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: -50px;
+            background: var(--bg-dark);
+            z-index: 5;
+            padding-top: 50px;
+        }
+
+        .service-cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .srv-card {
+            background: var(--card-bg);
+            border: 1px solid #2a2a2a;
+            border-radius: var(--card-radius);
+            padding: 35px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .srv-card h3 { color: #fff; font-size: 1.4rem; font-weight: 800; margin-bottom: 15px; transition: 0.3s; }
+        .srv-card p { color: var(--text-grey); font-size: 1rem; line-height: 1.6; }
+        
+        .card-arrow {
+            position: absolute; bottom: 30px; right: 30px; color: var(--cyan);
+            font-size: 1.5rem; font-weight: 900; opacity: 0; transform: translateX(-10px); transition: 0.3s;
+        }
+
+        .srv-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 188, 212, 0.05);
+        }
+        .srv-card:hover h3 { color: var(--cyan); }
+        .srv-card:hover .card-arrow { opacity: 1; transform: translateX(0); }
+
+        /* Placeholder Sub-page View (Now styled to match your request) */
+        #service-detail-view { background: var(--bg-dark); display: none; height: 100vh; }
+        #service-detail-view.active { display: flex; }
+
+        .service-detail-sidebar {
+            flex: 0 0 30%;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .service-detail-sidebar h1 {
+            font-size: 4vw;
+            font-weight: 900;
+writing-mode: vertical-rl;
+    transform: rotate(180deg); /* This ensures it reads bottom-to-top correctly */
+    text-align: center;
+    max-height: 80%; /* Limits height so it doesn't hit the edges */
+    display: flex;
+    align-items: center;
+            color: #fff;
+            text-transform: uppercase;
+        }
+        .service-detail-main {
+            flex: 1;
+            padding: 100px 80px;
+            overflow-y: auto;
+        }
+        .detail-category-tag { color: var(--cyan); font-weight: 800; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; display: block; }
+        .detail-title { font-size: 4rem; font-weight: 900; text-transform: uppercase; margin-bottom: 30px; }
+        .detail-description { color: var(--text-grey); font-size: 1.2rem; line-height: 1.8; max-width: 800px; }
+
+        /* ========================================== */
+        /* 4. OUR WORK & PRODUCTS VIEW (SHARED STYLE) */
+        /* ========================================== */
+        #work-view.active, #products-view.active { display: flex; height: 100vh; background: var(--bg-dark); }
+        
+        .work-sidebar { flex: 0 0 40%; position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 50px; }
+        .work-sidebar .bg-media { opacity: 0.5; }
+        .work-title { position: relative; z-index: 10; margin-top: auto; font-size: 5vw; font-weight: 900; line-height: 0.9; color: #fff; text-transform: uppercase; }
+        .work-title span { color: var(--cyan); }
+
+        .work-content { flex: 1; overflow-y: auto; padding: 100px 80px 100px 60px; background: var(--panel-bg); }
+        .work-content::-webkit-scrollbar { width: 0px; }
+
+        .project-list { display: flex; flex-direction: column; gap: 30px; }
+        
+        .project-card { background: var(--card-bg); border: 1px solid #2a2a2a; border-radius: var(--card-radius); padding: 50px; cursor: pointer; transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); position: relative; overflow: hidden; }
+        .project-card::before { content: ''; position: absolute; top: 0; left: 0; width: 5px; height: 100%; background: var(--cyan); transform: scaleY(0); transition: 0.4s; transform-origin: bottom; }
+        .project-card:hover { transform: translateY(-5px); border-color: #444; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .project-card:hover::before { transform: scaleY(1); }
+        
+        .project-industry { color: var(--cyan); font-size: 0.9rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; display: block; }
+        .project-card h3 { font-size: 2.5rem; font-weight: 900; color: #fff; margin-bottom: 15px; }
+        .project-card p { color: var(--text-grey); font-size: 1.1rem; line-height: 1.6; max-width: 90%; }
+        
+        .project-arrow { position: absolute; top: 50px; right: 50px; font-size: 2rem; color: #444; transition: 0.3s; }
+        .project-card:hover .project-arrow { color: var(--cyan); transform: translateX(10px); }
+
+        /* ========================================== */
+        /* 5. DETAIL VIEWS (GRID + INFO)              */
+        /* ========================================== */
+        /* Lock detail views to single page split layout */
+        #project-detail-view.active, 
+        #product-detail-view.active,
+        #toyota-detail-view.active,
+        #amazon-detail-view.active,
+        #biere-detail-view.active,
+        #zolo-detail-view.active { display: flex; height: 100vh; background: var(--bg-dark); overflow: hidden; }
+
+        /* ========================================== */
+        /* OTHER SCROLLABLE VIEWS                     */
+        /* ========================================== */
+        .scrollable-view { background-color: var(--bg-dark); color: var(--text-white); padding: 100px 80px; overflow-y: auto; }
+        .scrollable-view h2 { font-size: 4rem; font-weight: 900; margin-bottom: 20px; text-transform: uppercase; }
+        .scrollable-view h2 span { color: var(--cyan); }
+        .scrollable-view p { color: var(--text-grey); font-size: 1.2rem; line-height: 1.6; margin-bottom: 40px; max-width: 800px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 40px; }
+        .info-card { background: var(--card-bg); padding: 40px; border-radius: 20px; border: 1px solid #2a2a2a; }
+        .info-card h3 { font-size: 1.5rem; margin-bottom: 15px; color: #fff; }
+        .info-card h3 span { color: var(--cyan); }
+
+/* --- BLOG HUB & ARTICLE VIEW --- */
+/* --- BLOG HUB & FEED --- */
+#blog-view {
+    display: none; 
+    height: 100vh !important;
+    overflow: hidden !important;
+}
+#blog-view.active { display: flex !important; }
+
+.blog-sidebar { 
+    flex: 0 0 30% !important; 
+    position: relative; 
+    overflow: hidden; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    border-right: 1px solid rgba(255,255,255,0.1); 
+}
+
+.blog-sidebar h1 { 
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 5vw; 
+    font-weight: 900; 
+    color: #fff;
+    text-transform: uppercase;
+}
+
+.blog-feed { 
+    flex: 1 !important; 
+    overflow-y: auto !important; 
+    padding: 100px 60px; 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
+    gap: 30px; 
+    background: #080808; 
+}
+.blog-feed::-webkit-scrollbar { width: 0px; }
+
+.blog-card { 
+    background: #111; 
+    border-radius: 20px; 
+    overflow: hidden; 
+    cursor: pointer; 
+    transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); 
+    border: 1px solid #1a1a1a; 
+}
+.blog-card:hover { transform: translateY(-10px); border-color: var(--cyan); }
+.blog-card-img { width: 100%; height: 220px; overflow: hidden; }
+.blog-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.blog-card-content { padding: 25px; }
+.blog-card-content span { color: var(--cyan); font-weight: 800; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+.blog-card-content h3 { margin: 12px 0; font-size: 1.4rem; font-weight: 800; line-height: 1.3; color: #fff; }
+
+/* --- PREMIUM ARTICLE READER --- */
+#article-reader-view { 
+    background: #050505; 
+    overflow-y: auto !important; 
+    height: 100vh !important;
+}
+
+.reader-hero { width: 100%; height: 60vh; position: relative; }
+.reader-hero img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
+.reader-hero::after { 
+    content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; 
+    background: linear-gradient(transparent, #050505); 
+}
+
+.reader-container { max-width: 900px; margin: -120px auto 100px; position: relative; z-index: 10; padding: 0 20px; }
+.reader-card { 
+    background: #ffffff; 
+    color: #050505; 
+    padding: 60px; 
+    border-radius: 40px; 
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5); 
+}
+.reader-card h1 { font-size: 3rem; font-weight: 900; line-height: 1.1; margin-bottom: 25px; color: #000; }
+.reader-meta { color: var(--cyan); font-weight: 800; text-transform: uppercase; margin-bottom: 35px; display: block; }
+.reader-content { font-size: 1.15rem; line-height: 1.8; color: #222; }
+.reader-content h4 { margin: 30px 0 15px 0; font-size: 1.5rem; font-weight: 800; color: #000; }
+.reader-content p { margin-bottom: 20px; }
+/* CONTACT VIEW CUSTOM STYLES */
+.contact-container {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 60px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-top: 40px;
+}
+
+.netlify-form-v2 {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-grey);
+}
+
+.form-group input, .form-group select, .form-group textarea {
+    background: #121212;
+    border: 1px solid #222;
+    padding: 15px;
+    border-radius: 12px;
+    color: white;
+    font-family: inherit;
+    transition: 0.3s;
+}
+
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--cyan);
+    outline: none;
+    background: #1a1a1a;
+}
+
+.submit-btn-v2 {
+    background: var(--cyan);
+    color: black;
+    border: none;
+    padding: 18px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+    margin-top: 10px;
+    text-transform: uppercase;
+}
+
+.submit-btn-v2:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0, 188, 212, 0.3);
+}
+
+/* INFO SIDE */
+.info-card-v2 {
+    background: #0a0a0a;
+    border: 1px solid #1a1a1a;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.info-item:last-child { margin-bottom: 0; }
+
+.info-icon {
+    font-size: 1.5rem;
+    background: #121212;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+.info-text span {
+    font-size: 0.8rem;
+    color: var(--cyan);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.info-text p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.map-wrapper {
+    height: 350px;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #1a1a1a;
+}
+/* Container that forces everything into 100% of the screen height */
+.contact-container-v3 {
+    display: flex;
+    width: 100%;
+    height: 100vh; /* Fixed viewport height */
+    padding: 80px 60px 40px 60px;
+    gap: 40px;
+    background: var(--bg-dark);
+}
+
+.contact-form-side {
+    flex: 1.2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Centers form vertically */
+}
+
+.contact-title {
+    font-size: 3.5rem;
+    font-weight: 900;
+    margin-bottom: 30px;
+}
+
+.netlify-form-compact {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Tightened gap for single page */
+}
+
+/* Reduced input heights to save space */
+.form-group input, .form-group select, .form-group textarea {
+    padding: 12px;
+    font-size: 0.9rem;
+}
+
+.contact-map-side {
+    flex: 0.8;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.map-wrapper-fixed {
+    width: 100%;
+    height: 80%; /* Takes most of the column but leaves room for padding */
+    position: relative;
+    border-radius: 30px;
+    overflow: hidden;
+    border: 1px solid #222;
+}
+
+.map-wrapper-fixed iframe {
+    width: 100%;
+    height: 100%;
+}
+
+.map-overlay-details {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.8);
+    padding: 15px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.map-overlay-details p {
+    font-size: 0.85rem;
+    margin: 5px 0;
+    font-weight: 600;
+}
+
+/* Mobile Fix to allow scrolling only on small screens */
+@media (max-width: 1024px) {
+    .contact-container-v3 {
+        flex-direction: column;
+        height: auto;
+        padding: 100px 20px;
+    }
+    .map-wrapper-fixed { height: 300px; }
+}
+.map-overlay-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(0,0,0,0.7);
+    padding: 10px 15px;
+    border-radius: 8px;
+    color: white;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    backdrop-filter: blur(5px);
+}
+
+@media (max-width: 1024px) {
+    .contact-container { grid-template-columns: 1fr; }
+}
+/* PREMIUM READER VIEW */
+#article-reader-view { background: var(--bg-dark); overflow-y: auto; }
+.reader-hero { width: 100%; height: 70vh; position: relative; }
+.reader-hero img { width: 100%; height: 100%; object-fit: cover; }
+.reader-hero::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(transparent, var(--bg-dark)); }
+
+.reader-container { max-width: 900px; margin: -150px auto 100px; position: relative; z-index: 10; padding: 0 20px; }
+.reader-card { background: var(--bg-light); color: var(--text-black); padding: 60px; border-radius: 30px; box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+.reader-card h1 { font-size: 3.5rem; font-weight: 900; line-height: 1; margin-bottom: 20px; }
+.reader-meta { color: var(--cyan); font-weight: 800; text-transform: uppercase; margin-bottom: 40px; display: block; }
+.reader-content { font-size: 1.2rem; line-height: 1.8; color: #333; }
+.reader-content p { margin-bottom: 25px; }
+
+        /* ========================================== */
+        /* MOBILE FIXES                               */
+        /* ========================================== */
+        @media (max-width: 1024px) {
+            #home-view { display: flex; flex-direction: column; overflow-y: auto; background: var(--bg-light); border-radius: 0; }
+            .hero-container { position: relative; width: 100%; height: 50vh; background: var(--bg-dark); border-radius: 0 0 45px 45px; overflow: hidden; flex-shrink: 0; }
+            
+            .cutout-space { position: relative; width: 100%; height: auto; border-radius: 0; padding: 40px 30px; background: var(--bg-light); }
+            
+            .hero-text { bottom: 30px; left: 30px; right: 20px; }
+            .hero-text h1 { font-size: 4rem; }
+            .top-pill { top: 20px; left: 20px; padding: 12px 25px; position: absolute !important; }
+
+            #about-view.active { flex-direction: column; overflow-y: auto; padding: 10px;}
+            .about-left { min-height: 50vh; flex: none; }
+            .about-right { flex: none; }
+            .bento-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+            .box-about-us, .box-stat, .box-story, .box-image { grid-column: span 1; min-height: 150px;}
+
+            #services-view.active { flex-direction: column; overflow-y: auto; }
+            .services-sidebar { flex: none; min-height: auto; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 30px 20px; }
+            .services-title { font-size: 3rem; margin-top: 80px; }
+            .category-links { margin-bottom: 0; }
+            .services-content { flex: none; padding: 30px 20px; overflow-y: visible; }
+            .category-header { font-size: 2rem; top: 0; padding-top: 20px; }
+            .service-cards-grid { grid-template-columns: 1fr; }
+
+            .split-container { flex-direction: column; overflow-y: auto; }
+            .split-left-gallery { flex: none; height: 50vh; }
+            .split-right-content { flex: none; padding: 40px 20px; }
+            
+            .sketch-close-btn { top: 20px; right: 20px; width: 40px; height: 40px; font-size: 1.2rem; }
+            
+            /* New detail view mobile */
+            #service-detail-view.active { flex-direction: column; }
+            .service-detail-sidebar { height: 20vh; flex: none; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+            .service-detail-sidebar h1 { transform: rotate(0); font-size: 2rem; }
+            .service-detail-main { padding: 40px 20px; }
+            .detail-title { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-pill">
+        <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+        <div class="logo-text">TREVA</div>
+    </div>
+
+    <div id="full-menu" class="fullscreen-menu">
+        <button class="close-btn" onclick="toggleMenu()">×</button>
+        <ul class="menu-links">
+            <li><a onclick="goToView('home-view')">Home</a></li>
+            <li><a onclick="goToView('about-view')">About Treva</a></li>
+            <li><a onclick="goToView('services-view')">Our Services</a></li>
+            <li><a onclick="goToView('work-view')">Our Work</a></li>
+            <li><a onclick="goToView('products-view')">Products</a></li>
+            <li><a onclick="goToView('contact-view')">Contact</a></li>
+        </ul>
+    </div>
+
+    <main class="app-container">
+
+        <section id="home-view" class="view active">
+            <div class="hero-container">
+                <video autoplay loop muted playsinline class="bg-media">
+                    <source src="https://media.istockphoto.com/id/1524087027/video/4k-online-advertising-word-tag-cloud-flying-through-physics-related-words.mp4?s=mp4-640x640-is&k=20&c=1-VqjwKN_xA3SMQCAJ4qE5zk0y8VlCJid8zwnniKYuw=" type="video/mp4">
+                </video>
+                <div class="hero-text">
+                    </div>
+            </div>
+
+            <div class="cutout-space">
+                <div class="nav-stack">
+                    <button class="nav-pill" onclick="goToView('about-view')">About</button>
+                    <button class="nav-pill" onclick="goToView('services-view')">Service</button>
+                    <button class="nav-pill" onclick="goToView('work-view')">Our Work</button>
+                    <button class="nav-pill" onclick="goToView('products-view')">Products</button>
+                    <button class="nav-pill" onclick="goToView('blog-view')">Blog</button>
+                    <button class="nav-pill contact-btn" onclick="goToView('contact-view')">Contact</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="about-view" class="view">
+            
+            <div class="about-left">
+                <button class="sketch-close-btn" onclick="goToView('home-view')">✕</button>
+
+                <video autoplay loop muted playsinline class="about-video">
+                    <source src="https://videos.pexels.com/video-files/3195394/3195394-uhd_2560_1440_25fps.mp4" type="video/mp4">
+                </video>
+                
+                <h1 class="about-title">ABOUT</h1>
+                
+<div class="carousel-container">
+    <div class="carousel-track">
+        <img src="1.png" alt="Amazon" class="client-logo">
+        <img src="2.png" alt="Toyota" class="client-logo">
+        <img src="3.png" alt="District 6" class="client-logo">
+        <img src="4.png" alt="Edureka" class="client-logo">
+        <img src="5.png" alt="Zolo" class="client-logo">
+        <img src="6.png" alt="The Biere Club" class="client-logo">
+
+        <img src="7.png" alt="Amazon" class="client-logo">
+        <img src="8.png" alt="Toyota" class="client-logo">
+        <img src="9.png" alt="District 6" class="client-logo">
+        <img src="10.png" alt="Edureka" class="client-logo">
+        <img src="11.png" alt="Zolo" class="client-logo">
+        <img src="12.png" alt="The Biere Club" class="client-logo">
+    </div>
+</div>
+            </div>
+
+            <div class="about-right">
+                <div class="bento-grid">
+                    
+                    <div class="bento-box box-about-us">
+                        <h3>About Us</h3>
+                        <p>Treva was built on a simple belief: marketing should be accountable, strategic, and profit-driven.
+<br>For over a decade, we have partnered with ambitious brands to transform digital presence into measurable business outcomes. We don’t chase trends. We engineer systems that sustain growth.
+</p>
+                    </div>
+
+                    <div class="bento-box box-stat">
+                        <h4>15+</h4>
+                        <span>Years Exp</span>
+                    </div>
+                    <div class="bento-box box-stat">
+                        <h4>300+</h4>
+                        <span>Crore Rev</span>
+                    </div>
+                    <div class="bento-box box-stat">
+                        <h4>100%</h4>
+                        <span>ROI Focus</span>
+                    </div>
+
+                    <div class="bento-box box-story">
+                        <h3>Our Story</h3>
+                        <p>With over 10 years of industry leadership, we harness innovative strategies and cutting-edge technology to unlock your brand's full potential.</p>
+                    </div>
+                    <div class="bento-box box-image"></div>
+                    
+                </div>
+                
+                <div class="about-footer">
+                    <span>© TREVA</span>
+                    <a href="#">PRIVACY POLICY</a>
+                </div>
+            </div>
+
+        </section>
+
+       <section id="services-view" class="view">
+            
+            <div class="services-sidebar">
+                <h1 class="services-title">OUR<br><span>SERVICES</span></h1>
+                
+                <ul class="category-links">
+                    <li onclick="scrollToCategory('cat-creative')">Creative & Strategy</li>
+                    <li onclick="scrollToCategory('cat-digital')">Digital Marketing</li>
+                    <li onclick="scrollToCategory('cat-media')">Media & Production</li>
+                </ul>
+            </div>
+
+            <div class="services-content" id="services-scroll-area">
+                <button class="sketch-close-btn" onclick="goToView('home-view')">✕</button>
+
+                <div class="service-category-block" id="cat-creative">
+                    <h2 class="category-header">Creative and Strategy</h2>
+                    <div class="service-cards-grid">
+                        <div class="srv-card" onclick="openServiceDetail('Brand Identity', 'Creative & Strategy', 'We create logos, color palettes, and brand guidelines that define your visual presence and set the foundation for consistent communication.')">
+                            <h3>Brand Identity & Design</h3>
+                            <p>We create logos, color palettes, and brand guidelines that define your visual presence and set the foundation for consistent communication.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Visual Storytelling', 'Creative & Strategy', 'From mood boards to campaign narratives, we design stories that express your brand’s personality and build emotional connections.')">
+                            <h3>Visual Brand Storytelling</h3>
+                            <p>From mood boards to campaign narratives, we design stories that express your brand’s personality and build emotional connections.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Content Strategy', 'Creative & Strategy', 'We map out content calendars, tone of voice, and channel strategy to ensure your brand communicates with clarity and consistency.')">
+                            <h3>Content Strategy & Planning</h3>
+                            <p>We map out content calendars, tone of voice, and channel strategy to ensure your brand communicates with clarity and consistency.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Communication Design', 'Creative & Strategy', 'From punchy ad copy to website narratives, our words are designed to persuade, engage, and inspire action.')">
+                            <h3>Communication Design</h3>
+                            <p>From punchy ad copy to website narratives, our words are designed to persuade, engage, and inspire action.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-category-block" id="cat-digital">
+                    <h2 class="category-header">Digital Marketing & Growth</h2>
+                    <div class="service-cards-grid">
+                        <div class="srv-card" onclick="openServiceDetail('Social Media', 'Digital Marketing', 'We build strategies, design content, and manage campaigns across Instagram, Facebook, LinkedIn, and YouTube to maximize engagement.')">
+                            <h3>Social Media Marketing</h3>
+                            <p>We build strategies, design content, and manage campaigns across Instagram, Facebook, LinkedIn, and YouTube to maximize engagement.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Influencers', 'Digital Marketing', 'We connect you with influencers who align with your brand, amplifying reach and building authentic audience trust.')">
+                            <h3>Influencer Marketing</h3>
+                            <p>We connect you with influencers who align with your brand, amplifying reach and building authentic audience trust.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Performance', 'Digital Marketing', 'From Facebook Ads to Google Ads, we create data-driven campaigns that optimize budgets and drive measurable ROI.')">
+                            <h3>Performance Marketing</h3>
+                            <p>From Facebook Ads to Google Ads, we create data-driven campaigns that optimize budgets and drive measurable ROI.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('SEO Optimization', 'Digital Marketing', 'We boost your online visibility with keyword research, optimized content, and search marketing that keeps you discoverable.')">
+                            <h3>SEO & SEM Optimization</h3>
+                            <p>We boost your online visibility with keyword research, optimized content, and search marketing that keeps you discoverable.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Reputation Management', 'Digital Marketing', 'We monitor brand mentions, reviews, and conversations, ensuring your digital presence remains positive and credible.')">
+                            <h3>Online Reputation (ORM)</h3>
+                            <p>We monitor brand mentions, reviews, and conversations, ensuring your digital presence remains positive and credible.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Analytics', 'Digital Marketing', 'We provide in-depth reports and insights that highlight performance metrics and guide smarter business decisions.')">
+                            <h3>Analytics & Reporting</h3>
+                            <p>We provide in-depth reports and insights that highlight performance metrics and guide smarter business decisions.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-category-block" id="cat-media">
+                    <h2 class="category-header">Media and Production</h2>
+                    <div class="service-cards-grid">
+                        <div class="srv-card" onclick="openServiceDetail('Video Production', 'Media & Production', 'From brand films to Instagram reels, we produce video content that blends storytelling with cinematic quality.')">
+                            <h3>Video Production</h3>
+                            <p>From brand films to Instagram reels, we produce video content that blends storytelling with cinematic quality.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Photography', 'Media & Production', 'We capture high-quality product, lifestyle, and event photography that brings your brand’s aesthetic to life.')">
+                            <h3>Photography</h3>
+                            <p>We capture high-quality product, lifestyle, and event photography that brings your brand’s aesthetic to life.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Motion Graphics', 'Media & Production', 'We design animated graphics and explainer videos that simplify complex ideas and keep audiences engaged.')">
+                            <h3>Motion Graphics & Animation</h3>
+                            <p>We design animated graphics and explainer videos that simplify complex ideas and keep audiences engaged.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Event Coverage', 'Media & Production', 'We document live experiences with professional coverage and produce aftermovies that extend the event’s impact online.')">
+                            <h3>Event Coverage & Aftermovies</h3>
+                            <p>We document live experiences with professional coverage and produce aftermovies that extend the event’s impact online.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                        <div class="srv-card" onclick="openServiceDetail('Studio Shoots', 'Media & Production', 'With a dedicated creative studio, we manage shoots from concept to execution, ensuring premium results for campaigns.')">
+                            <h3>Studio Shoots & Creative Direction</h3>
+                            <p>With a dedicated creative studio, we manage shoots from concept to execution, ensuring premium results for campaigns.</p>
+                            <div class="card-arrow">→</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="service-detail-view" class="view">
+            <div class="service-detail-sidebar">
+                <video autoplay loop muted playsinline class="bg-media">
+                    <source src="https://videos.pexels.com/video-files/3129671/3129671-uhd_2560_1440_30fps.mp4" type="video/mp4">
+                </video>
+                <h1 id="dyn-sidebar-title">SERVICE</h1>
+            </div>
+            <div class="service-detail-main">
+                <button class="sketch-close-btn" onclick="goToView('services-view')">←</button>
+                <span class="detail-category-tag" id="dyn-category">Category</span>
+                <h2 class="detail-title" id="dyn-title">Service Name</h2>
+                <p class="detail-description" id="dyn-desc">Detailed content goes here...</p>
+            </div>
+        </section>
+
+        <section id="work-view" class="view">
+            <div class="work-sidebar">
+                <video autoplay loop muted playsinline class="bg-media">
+                    <source src="https://videos.pexels.com/video-files/4428498/4428498-uhd_2560_1440_24fps.mp4" type="video/mp4">
+                </video>
+                <h1 class="work-title">OUR<br><span>WORK</span></h1>
+            </div>
+
+            <div class="work-content">
+                <button class="sketch-close-btn" onclick="goToView('home-view')">✕</button>
+
+                <div class="project-list">
+                    <div class="project-card" onclick="goToView('project-detail-view')">
+                        <span class="project-industry">F&B and Hospitality</span>
+                        <h3>District 6</h3>
+                        <p>We helped a Brewery grow up in HSR! Driving footfall and lead generation through smart digital campaigns.</p>
+                        <div class="project-arrow">→</div>
+                    </div>
+
+                    <div class="project-card" onclick="goToView('toyota-detail-view')">
+                        <span class="project-industry">Automotive</span>
+                        <h3>Toyota</h3>
+                        <p>Driving campaigns and elevating brand engagement for a global automotive leader.</p>
+                        <div class="project-arrow">→</div>
+                    </div>
+
+                    <div class="project-card" onclick="goToView('amazon-detail-view')">
+                        <span class="project-industry">E-Commerce</span>
+                        <h3>Amazon</h3>
+                        <p>Delivering large-scale corporate engagement and high-impact digital initiatives.</p>
+                        <div class="project-arrow">→</div>
+                    </div>
+
+                    <div class="project-card" onclick="goToView('biere-detail-view')">
+                        <span class="project-industry">F&B and Hospitality</span>
+                        <h3>The Biere Club</h3>
+                        <p>Enhancing the digital presence and customer journey for an iconic craft brewery.</p>
+                        <div class="project-arrow">→</div>
+                    </div>
+
+                    <div class="project-card" onclick="goToView('zolo-detail-view')">
+                        <span class="project-industry">Co-Living Space</span>
+                        <h3>Zolo</h3>
+                        <p>Partnering with modern co-living pioneers to boost visibility and acquire quality leads.</p>
+                        <div class="project-arrow">→</div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section id="project-detail-view" class="view">
+            <div class="split-container">
+                <div class="split-left-gallery">
+                    <div class="gallery-grid-v2">
+                        <img src="brewery-1.jpg" alt="Brewery">
+                        <img src="beer-1.jpg" alt="Beer">
+                        <img src="food-1.jpg" alt="Food">
+                        <video autoplay loop muted playsinline><source src="brewery-vibe.mp4"></video>
+                    </div>
+                </div>
+                <div class="split-right-content">
+                    <button class="sketch-close-btn" onclick="goToView('work-view')">←</button>
+                    <span class="industry-tag" style="color: var(--cyan); font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">F&B and Hospitality</span>
+                    <h2 style="font-size: 5rem; font-weight: 900; line-height: 0.9; margin: 20px 0;">DISTRICT 6</h2>
+                    <p style="color: var(--text-grey); font-size: 1.2rem; line-height: 1.6; max-width: 500px;">We managed ROI through smart campaigns, not just creatives. We helped a Brewery grow up in HSR by driving targeted digital ads.</p>
+                    <div class="stat-grid-v2">
+                        <div class="stat-card-v2"><h4>62%</h4><p>Call Increase</p><span>At the reception through Google Ads.</span></div>
+                        <div class="stat-card-v2"><h4>29%</h4><p>More Walk-ins</p><span>Influenced directly through Google Search.</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="toyota-detail-view" class="view">
+            <div class="split-container">
+                <div class="split-left-gallery">
+                    <div class="gallery-grid-v2">
+                        <img src="car-1.jpg" alt="Toyota">
+                        <img src="car-2.jpg" alt="Campaign">
+                        <img src="car-3.jpg" alt="Event">
+                        <img src="car-4.jpg" alt="Branding">
+                    </div>
+                </div>
+                <div class="split-right-content">
+                    <button class="sketch-close-btn" onclick="goToView('work-view')">←</button>
+                    <span class="industry-tag" style="color: var(--cyan); font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">Automotive</span>
+                    <h2 style="font-size: 5rem; font-weight: 900; line-height: 0.9; margin: 20px 0;">TOYOTA</h2>
+                    <p style="color: var(--text-grey); font-size: 1.2rem; line-height: 1.6; max-width: 500px;">Driving high-impact campaigns and elevating brand engagement for a global automotive leader.</p>
+                    <div class="stat-grid-v2">
+                        <div class="stat-card-v2"><h4>4.2M</h4><p>Reach</p><span>Total organic impressions delivered.</span></div>
+                        <div class="stat-card-v2"><h4>18%</h4><p>Conversion</p><span>Increase in test drive bookings.</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="amazon-detail-view" class="view">
+            <div class="split-container">
+                <div class="split-left-gallery">
+                    <div class="gallery-grid-v2">
+                        <img src="amazon-1.jpg" alt="Office">
+                        <img src="amazon-2.jpg" alt="Tech">
+                        <img src="amazon-3.jpg" alt="Package">
+                        <img src="amazon-4.jpg" alt="Team">
+                    </div>
+                </div>
+                <div class="split-right-content">
+                    <button class="sketch-close-btn" onclick="goToView('work-view')">←</button>
+                    <span class="industry-tag" style="color: var(--cyan); font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">E-Commerce</span>
+                    <h2 style="font-size: 5rem; font-weight: 900; line-height: 0.9; margin: 20px 0;">AMAZON</h2>
+                    <p style="color: var(--text-grey); font-size: 1.2rem; line-height: 1.6; max-width: 500px;">Delivering large-scale corporate engagement and high-impact digital initiatives across the region.</p>
+                    <div class="stat-grid-v2">
+                        <div class="stat-card-v2"><h4>50+</h4><p>Campaigns</p><span>Execution across multiple verticals.</span></div>
+                        <div class="stat-card-v2"><h4>100%</h4><p>Quality</p><span>Met and exceeded corporate SLAs.</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="biere-detail-view" class="view">
+            <div class="split-container">
+                <div class="split-left-gallery">
+                    <div class="gallery-grid-v2">
+                        <img src="biere-1.jpg" alt="Brewery">
+                        <img src="biere-2.jpg" alt="Craft Beer">
+                        <img src="biere-3.jpg" alt="Nightlife">
+                        <video autoplay loop muted playsinline><source src="biere-vibe.mp4"></video>
+                    </div>
+                </div>
+                <div class="split-right-content">
+                    <button class="sketch-close-btn" onclick="goToView('work-view')">←</button>
+                    <span class="industry-tag" style="color: var(--cyan); font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">F&B and Hospitality</span>
+                    <h2 style="font-size: 5rem; font-weight: 900; line-height: 0.9; margin: 20px 0;">THE BIERE CLUB</h2>
+                    <p style="color: var(--text-grey); font-size: 1.2rem; line-height: 1.6; max-width: 500px;">Enhancing digital presence and customer journey for Bangalore's first iconic craft brewery.</p>
+                    <div class="stat-grid-v2">
+                        <div class="stat-card-v2"><h4>3x</h4><p>Revenue</p><span>Growth observed over 18 months.</span></div>
+                        <div class="stat-card-v2"><h4>40%</h4><p>CAC Reduction</p><span>Optimized through funnel strategies.</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="zolo-detail-view" class="view">
+            <div class="split-container">
+                <div class="split-left-gallery">
+                    <div class="gallery-grid-v2">
+                        <img src="zolo-1.jpg" alt="Living Space">
+                        <img src="zolo-2.jpg" alt="Room">
+                        <img src="zolo-3.jpg" alt="Community">
+                        <img src="zolo-4.jpg" alt="App">
+                    </div>
+                </div>
+                <div class="split-right-content">
+                    <button class="sketch-close-btn" onclick="goToView('work-view')">←</button>
+                    <span class="industry-tag" style="color: var(--cyan); font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">Co-Living Space</span>
+                    <h2 style="font-size: 5rem; font-weight: 900; line-height: 0.9; margin: 20px 0;">ZOLO STAYS</h2>
+                    <p style="color: var(--text-grey); font-size: 1.2rem; line-height: 1.6; max-width: 500px;">Partnering with modern co-living pioneers to boost visibility and acquire high-intent leads.</p>
+                    <div class="stat-grid-v2">
+                        <div class="stat-card-v2"><h4>5x</h4><p>ROAS</p><span>Achieved across performance ads.</span></div>
+                        <div class="stat-card-v2"><h4>2M+</h4><p>Impressions</p><span>Monthly organic reach scale.</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="products-view" class="view">
+            <div class="work-sidebar">
+                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1000&auto=format&fit=crop" class="bg-media" alt="Products" style="opacity: 0.2;">
+                <h1 class="work-title">OUR<br><span>PRODUCTS</span></h1>
+            </div>
+
+            <div class="work-content">
+                <button class="sketch-close-btn" onclick="goToView('home-view')">✕</button>
+
+                <div class="project-list">
+                    <div class="project-card" onclick="goToView('product-detail-view')">
+                        <span class="project-industry">AI & Marketing</span>
+                        <h3>TREVA OS</h3>
+                        <p>A multi-vertical POS for all industries. AI-enabled with built-in marketing features designed for scale.</p>
+                        <div class="project-arrow">→</div>
+                    </div>
+                    </div>
+            </div>
+        </section>
+
+        <section id="product-detail-view" class="view">
+            <div class="split-container">
+                <div class="split-left-gallery">
+                    <div class="gallery-grid-v2">
+                        <img src="tech-1.jpg" alt="UI">
+                        <img src="tech-2.jpg" alt="Data">
+                        <img src="tech-3.jpg" alt="Dashboard">
+                        <img src="tech-4.jpg" alt="Mobile">
+                    </div>
+                </div>
+                <div class="split-right-content">
+                    <button class="sketch-close-btn" onclick="goToView('products-view')">←</button>
+                    <span class="industry-tag" style="color: var(--cyan); font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">AI & Marketing</span>
+                    <h2 style="font-size: 5rem; font-weight: 900; line-height: 0.9; margin: 20px 0;">TREVA AGENT</h2>
+                    <p style="color: var(--text-grey); font-size: 1.2rem; line-height: 1.6; max-width: 500px;">Your brand never sleeps with TREVA Agent. This AI-powered platform autonomously generates campaigns.</p>
+                    <div class="stat-grid-v2">
+                        <div class="stat-card-v2"><h4>10x</h4><p>Faster Output</p><span>vs. manual teams.</span></div>
+                        <div class="stat-card-v2"><h4>∞</h4><p>Scalable</p><span>Any platform, any size.</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+<section id="blog-view" class="view">
+    <div class="blog-sidebar">
+        <video autoplay loop muted playsinline class="bg-media">
+            <source src="https://videos.pexels.com/video-files/3129671/3129671-uhd_2560_1440_30fps.mp4" type="video/mp4">
+        </video>
+        <h1>THE <span>JOURNAL</span></h1>
+    </div>
+    
+    <div class="blog-feed">
+        <button class="sketch-close-btn" onclick="goToView('home-view')">✕</button>
+        
+        <div class="blog-card" onclick="openFullArticle(1)">
+            <div class="blog-card-img">
+                <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=1000" alt="AI Marketing">
+            </div>
+            <div class="blog-card-content">
+                <span>Strategy • 2025</span>
+                <h3>How AI is Transforming Digital Marketing in 2025</h3>
+                <p style="color:var(--text-grey)">From automated content creation to hyper-personalization, see how AI is reshaping modern brands...</p>
+            </div>
+        </div>
+
+        <div class="blog-card" onclick="openFullArticle(2)">
+            <div class="blog-card-img">
+                <img src="https://images.unsplash.com/photo-1557838923-2985c318be48?q=80&w=1000" alt="AI Branding">
+            </div>
+            <div class="blog-card-content">
+                <span>Branding • 2025</span>
+                <h3>AI Branding Strategy: Dominating the Digital Era</h3>
+                <p style="color:var(--text-grey)">Smart brands are using AI for brand discovery and automated creative campaigns to stay ahead...</p>
+            </div>
+        </div>
+
+        <div class="blog-card">
+            <div class="blog-card-img">
+                <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1000" alt="Performance">
+            </div>
+            <div class="blog-card-content">
+                <span>Performance</span>
+                <h3>Maximizing ROAS in the Age of Automation</h3>
+                <p style="color:var(--text-grey)">Why manual bidding is becoming obsolete for performance marketers in 2026...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="article-reader-view" class="view">
+    <button class="sketch-close-btn" onclick="goToView('blog-view')" style="position:fixed; top:40px; right:50px; z-index: 100;">←</button>
+    <div class="reader-hero">
+        <img id="article-hero-img" src="" alt="Hero">
+    </div>
+    <div class="reader-container">
+        <div class="reader-card">
+            <span class="reader-meta" id="article-category"></span>
+            <h1 id="article-title"></h1>
+            <div class="reader-content" id="article-body"></div>
+        </div>
+    </div>
+</section>
+<section id="contact-view" class="view">
+    <button class="sketch-close-btn" onclick="goToView('home-view')" style="position:fixed; top:30px; right:40px; z-index: 100;">✕</button>
+    
+    <div class="contact-container-v3">
+        <div class="contact-form-side">
+            <h2 class="contact-title">Contact <span>Us</span></h2>
+            
+            <form name="contact" method="POST" data-netlify="true" class="netlify-form-compact">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Your Name *</label>
+                        <input type="text" name="name" placeholder="Rajesh Kumar" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Company Name</label>
+                        <input type="text" name="company" placeholder="Brand / Company">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" name="email" placeholder="you@company.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" name="phone" placeholder="+91 99999 99999" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Monthly Ad Budget</label>
+                        <select name="budget">
+                            <option value="">Select range</option>
+                            <option value="50k-1L">₹50k - ₹1L</option>
+                            <option value="1L-5L">₹1L - ₹5L</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Industry</label>
+                        <select name="industry">
+                            <option value="">Select industry</option>
+                            <option value="F&B">F&B</option>
+                            <option value="Tech">Tech & AI</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Tell Us About Your Goals</label>
+                    <textarea name="message" rows="2" placeholder="What is your biggest marketing challenge?"></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn-v2">
+                    Submit Audit Request
+                </button>
+            </form>
+        </div>
+
+        <div class="contact-map-side">
+            <div class="map-wrapper-fixed">
+<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.1838697938165!2d77.53220639999999!3d12.960083299999997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae3f4deb4b22d3%3A0x218d32a888d66351!2sTreva%20HQ!5e0!3m2!1sen!2sin!4v1772716055511!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <div class="map-overlay-details">
+                    <p>Treva HQ
+4, 2nd Floor, Tarang Complex, Attiguppe, Chandra Layout Main Rd, Income Tax Layout, Govindaraja Nagar Ward, Widia Layout, Vijayanagar, Bengaluru, Karnataka 560040</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    </main>
+
+    <script>
+        function toggleMenu() { document.getElementById('full-menu').classList.toggle('open'); }
+
+        function goToView(viewId) {
+            const views = document.querySelectorAll('.view');
+            views.forEach(view => { view.classList.remove('active'); });
+            document.getElementById(viewId).classList.add('active');
+            document.getElementById('full-menu').classList.remove('open');
+            window.scrollTo(0, 0); 
+        }
+const blogData = {
+    1: {
+        title: "How AI is Transforming Digital Marketing in 2025: The Future of Branding",
+        cat: "Strategy • 8 min read",
+        img: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=1000",
+        content: `
+            <p>Artificial Intelligence is rapidly changing how businesses approach digital marketing and branding[cite: 7]. From personalized advertisements to automated content creation, AI helps companies reach audiences smarter[cite: 8].</p>
+            <h4>1. AI-Driven Content Creation</h4>
+            <p>Tools like AI writers and video generators produce marketing materials in seconds[cite: 12]. This significantly reduces the time required for campaigns while allowing teams to test multiple ideas quickly[cite: 14].</p>
+            <h4>2. Hyper-Personalized Marketing</h4>
+            <p>Consumers expect personalized experiences[cite: 17]. AI analyzes browsing behavior and purchase history to recommend products and deliver targeted advertisements[cite: 18, 21].</p>
+            <h4>Conclusion</h4>
+            <p>AI is reshaping marketing by enabling smarter strategies and deeper customer insights[cite: 41].</p>
+        `
+    },
+    2: {
+        title: "AI Branding Strategy: How Smart Brands Are Using AI to Dominate",
+        cat: "Branding • 7 min read",
+        img: "https://images.unsplash.com/photo-1557838923-2985c318be48?q=80&w=1000",
+        content: `
+            <p>Branding in the digital era is evolving rapidly[cite: 49]. Today, brands must deliver personalized experiences across multiple platforms, and AI is becoming the most powerful tool for achieving this[cite: 50, 51].</p>
+            <h4>1. AI is Changing Brand Discovery</h4>
+            <p>Consumers now rely on AI assistants, voice search, and recommendation algorithms to discover brands[cite: 54]. Businesses must optimize content for AI-driven discovery systems[cite: 55].</p>
+            <h4>2. AI-Generated Creative Campaigns</h4>
+            <p>Generative AI allows marketers to experiment with visuals and video advertisements at a much faster speed[cite: 58, 61]. This maintains consistent branding while launching campaigns quickly[cite: 64].</p>
+        `
+    }
+};
+
+function openFullArticle(id) {
+    const data = blogData[id];
+    document.getElementById('article-title').innerText = data.title;
+    document.getElementById('article-category').innerText = data.cat;
+    document.getElementById('article-hero-img').src = data.img;
+    document.getElementById('article-body').innerHTML = data.content;
+    goToView('article-reader-view');
+}
+        function scrollToCategory(categoryId) {
+            const container = document.getElementById('services-scroll-area');
+            const target = document.getElementById(categoryId);
+            if(container && target) { container.scrollTo({ top: target.offsetTop - 50, behavior: 'smooth' }); }
+        }
+
+        /* --- LOGIC TO OPEN THE SERVICE DETAIL PAGE --- */
+        function openServiceDetail(title, category, description) {
+            document.getElementById('dyn-title').innerText = title;
+            document.getElementById('dyn-category').innerText = category;
+            document.getElementById('dyn-desc').innerText = description;
+            document.getElementById('dyn-sidebar-title').innerText = title;
+            goToView('service-detail-view');
+        }
+    </script>
+</body>
+</html>
